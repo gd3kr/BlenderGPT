@@ -324,7 +324,9 @@ class SessionRedirectMixin:
         except KeyError:
             username, password = None, None
 
-        if username and password:
+        # Avoid leaking proxy credentials over tunneled HTTPS requests.
+        # urllib3 handles proxy authorization for HTTPS proxies.
+        if username and password and scheme != "https":
             headers["Proxy-Authorization"] = _basic_auth_str(username, password)
 
         return new_proxies
