@@ -9,7 +9,7 @@ libs_path = os.path.join(os.path.dirname(os.path.realpath(__file__)), "lib")
 if libs_path not in sys.path:
     sys.path.append(libs_path)
 
-import openai
+from openai import OpenAI
 
 from .utilities import *
 bl_info = {
@@ -159,19 +159,21 @@ class GPT4_OT_Execute(bpy.types.Operator):
     )
 
     def execute(self, context):
-        openai.api_key = get_api_key(context, __name__)
+        api_key = get_api_key(context, __name__)
         # if null then set to env key
-        if not openai.api_key:
-            openai.api_key = os.getenv("OPENAI_API_KEY")
+        if not api_key:
+            api_key = os.getenv("OPENAI_API_KEY")
 
-        if not openai.api_key:
+        if not api_key:
             self.report({'ERROR'}, "No API key detected. Please set the API key in the addon preferences.")
             return {'CANCELLED'}
+
+        client = OpenAI(api_key=api_key)
 
         context.scene.gpt4_button_pressed = True
         bpy.ops.wm.redraw_timer(type='DRAW_WIN_SWAP', iterations=1)
         
-        blender_code = generate_blender_code(context.scene.gpt4_chat_input, context.scene.gpt4_chat_history, context, system_prompt)
+        blender_code = generate_blender_code(context.scene.gpt4_chat_input, context.scene.gpt4_chat_history, context, system_prompt, client)
 
         message = context.scene.gpt4_chat_history.add()
         message.type = 'user'
