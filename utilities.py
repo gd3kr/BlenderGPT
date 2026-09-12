@@ -1,5 +1,4 @@
 import bpy
-import openai
 import re
 import os
 import sys
@@ -36,7 +35,7 @@ def clear_props():
     del bpy.types.Scene.gpt4_chat_input
     del bpy.types.Scene.gpt4_button_pressed
 
-def generate_blender_code(prompt, chat_history, context, system_prompt):
+def generate_blender_code(prompt, chat_history, context, system_prompt, client):
     messages = [{"role": "system", "content": system_prompt}]
     for message in chat_history[-10:]:
         if message.type == "assistant":
@@ -48,7 +47,7 @@ def generate_blender_code(prompt, chat_history, context, system_prompt):
     messages.append({"role": "user", "content": "Can you please write Blender code for me that accomplishes the following task: " + prompt + "? \n. Do not respond with anything that is not Python code. Do not provide explanations"})
 
 
-    response = openai.ChatCompletion.create(
+    response = client.chat.completions.create(
         model=context.scene.gpt4_model,
         messages=messages,
         stream=True,
@@ -60,14 +59,14 @@ def generate_blender_code(prompt, chat_history, context, system_prompt):
         completion_text = ''
         # iterate through the stream of events
         for event in response:
-            if 'role' in event['choices'][0]['delta']:
+            if event.choices[0].delta.role is not None:
                 # skip
                 continue
-            if len(event['choices'][0]['delta']) == 0:
+            if event.choices[0].delta.content is None:
                 # skip
                 continue
             collected_events.append(event)  # save the event response
-            event_text = event['choices'][0]['delta']['content']
+            event_text = event.choices[0].delta.content
             completion_text += event_text  # append the text
             print(completion_text, flush=True, end='\r')
         completion_text = re.findall(r'```(.*?)```', completion_text, re.DOTALL)[0]
