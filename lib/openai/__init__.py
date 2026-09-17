@@ -33,7 +33,8 @@ api_key = os.environ.get("OPENAI_API_KEY")
 # which are updated automatically.
 api_key_path: Optional[str] = os.environ.get("OPENAI_API_KEY_PATH")
 
-organization = os.environ.get("OPENAI_ORGANIZATION")
+organization = os.environ.get("OPENAI_ORGANIZATION") or os.environ.get("OPENAI_ORG_ID")
+project = os.environ.get("OPENAI_PROJECT_ID")
 api_base = os.environ.get("OPENAI_API_BASE", "https://api.openai.com/v1")
 api_type = os.environ.get("OPENAI_API_TYPE", "open_ai")
 api_version = (
@@ -59,12 +60,12 @@ __all__ = [
     "Completion",
     "Customer",
     "Edit",
+    "File",
     "Image",
     "Deployment",
     "Embedding",
     "Engine",
     "ErrorObject",
-    "File",
     "FineTune",
     "InvalidRequestError",
     "Model",
@@ -81,6 +82,7 @@ __all__ = [
     "enable_telemetry",
     "log",
     "organization",
+    "project",
     "proxy",
     "verify_ssl_certs",
 ]
